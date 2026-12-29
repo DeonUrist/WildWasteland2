@@ -114,6 +114,7 @@ namespace WildWasteland.Modules.Survival
             {
                 string record = _fresh ? null : State.Read(); _fresh = false;
                 if (record == null) return;
+                _items.Clear(); // Hover text can add blank entries before the record is read.
                 var lines = record.Split('\n'); bool current = lines[0] == "2"; if (!current && lines[0] != "1") throw new FormatException("Invalid cooking skill record");
                 for (int i = 1; i < lines.Length; i++)
                 {
@@ -121,7 +122,7 @@ namespace WildWasteland.Modules.Survival
                     var item = new Item { Player = fields[1] == "1", Bonus = float.Parse(fields[2], CultureInfo.InvariantCulture), RawCredit = float.Parse(fields[3], CultureInfo.InvariantCulture) };
                     item.BestParts = current && fields[4] == "1";
                     if (float.IsNaN(item.Bonus) || item.Bonus < 1 || item.Bonus > 1.5f || float.IsNaN(item.RawCredit) || item.RawCredit < 0 || item.RawCredit >= 10) throw new FormatException("Invalid cooking bonus");
-                    _saved.Add(Encoding.UTF8.GetString(Convert.FromBase64String(fields[0])), item);
+                    _saved[Encoding.UTF8.GetString(Convert.FromBase64String(fields[0]))] = item;
                 }
                 WorldIndex.Rescan();
             }
